@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import "dotenv/config";
 import {EMAIL_ADMINISTRADOR} from "@ms-barbearia/shared";
 import {PrismaClient, type StatusAgendamento} from "@prisma/client";
@@ -25,8 +26,6 @@ async function seed() {
 
   const barbeiros = [
     {nome: "Mateus Silva", especialidade: "Cortes clássicos e degradê"},
-    {nome: "Lucas Ferreira", especialidade: "Barba e acabamento"},
-    {nome: "Diego Santos", especialidade: "Cortes modernos"},
   ];
   const equipe = await Promise.all(barbeiros.map((barbeiro) => prisma.barbeiro.upsert({
     where: {nome: barbeiro.nome},
@@ -59,12 +58,7 @@ async function seed() {
     update: {},
   })));
   const clientes = [
-    {nome: "Bruno Carvalho", telefone: "(85) 90000-0101", email: "bruno@example.com"},
-    {nome: "Rafael Lima", telefone: "(85) 90000-0102", email: "rafael@example.com"},
-    {nome: "Thiago Nunes", telefone: "(85) 90000-0103", email: "thiago@example.com"},
-    {nome: "Pedro Silva", telefone: "(85) 90000-0104", email: "pedro@example.com"},
-    {nome: "Gabriel Rocha", telefone: "(85) 90000-0105", email: "gabriel@example.com"},
-    {nome: "Vinícius Santos", telefone: "(85) 90000-0106", email: "vinicius@example.com"},
+    {nome: "Bruno Carvalho", telefone: "(83) 90000-0101", email: "bruno@example.com"},
   ];
   const cadastro = await Promise.all(clientes.map((cliente) => prisma.cliente.upsert({
     where: {nome_telefone: {nome: cliente.nome, telefone: cliente.telefone}},
@@ -92,13 +86,7 @@ async function seed() {
     status: StatusAgendamento;
   }> = [
     {cliente: 0, barbeiro: 0, servico: 0, data: hoje, hora: "09:00", status: "CONCLUIDO"},
-    {cliente: 1, barbeiro: 1, servico: 2, data: hoje, hora: "10:30", status: "AGENDADO"},
-    {cliente: 2, barbeiro: 2, servico: 1, data: hoje, hora: "11:15", status: "AGENDADO"},
-    {cliente: 3, barbeiro: 0, servico: 0, data: hoje, hora: "14:00", status: "AGENDADO"},
-    {cliente: 4, barbeiro: 1, servico: 2, data: hoje, hora: "15:30", status: "AGENDADO"},
-    {cliente: 5, barbeiro: 2, servico: 1, data: hoje, hora: "16:30", status: "CANCELADO"},
-    {cliente: 0, barbeiro: 1, servico: 2, data: amanha, hora: "10:00", status: "AGENDADO"},
-    {cliente: 3, barbeiro: 0, servico: 1, data: amanha, hora: "14:30", status: "AGENDADO"},
+    {cliente: 0, barbeiro: 0, servico: 2, data: amanha, hora: "10:00", status: "AGENDADO"},
     {cliente: 0, barbeiro: 0, servico: 0, data: amanha, hora: "17:00", status: "AGENDADO"},
   ];
 

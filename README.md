@@ -1,5 +1,7 @@
 # Ms Barbearia
 
+[Vídeo da apresentação](https://youtu.be/_EJy8LMsEVs)
+
 ## Sobre o projeto
 
 Sistema de agendamento para uma barbearia. No site, o cliente escolhe os serviços, o barbeiro e um horário disponível. O sistema calcula o subtotal e a duração estimada, coleta nome e telefone e registra a reserva após um pagamento simulado.
@@ -12,7 +14,7 @@ A mesma tela de login leva o administrador ao painel da equipe, onde ele gerenci
 
 | Nome completo | RGM | Contribuição no projeto |
 | --- | --- | --- |
-| A preencher | A preencher | A preencher |
+| Felipe Gabriel Mendes de Sousa | 42685940 | Desenvolvimento individual da interface, da API e do banco de dados. Documentação e apresentação em vídeo. |
 
 ## Como rodar do zero
 
