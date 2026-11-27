@@ -32,5 +32,5 @@ export function editarTelefone(valor: string, cursor: number, anterior: string, 
     if (/\d/.test(telefone[posicao])) antesDoCursor--;
     posicao++;
   }
-  return { telefone, posicao };
+  return {telefone, posicao};
 }

@@ -1,5 +1,5 @@
-import type { RequestHandler } from "express";
-import { z } from "zod";
+import type {RequestHandler} from "express";
+import {z} from "zod";
 
 export function validarSchema(schema: z.ZodType): RequestHandler {
   return (req, res, next) => {

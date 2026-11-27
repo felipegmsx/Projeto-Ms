@@ -1,33 +1,48 @@
-import type { Agendamento, AgendamentoInput } from "@ms-barbearia/shared";
-import { Prisma } from "@prisma/client";
-import { prisma } from "../config/prisma.js";
-import { ErroHttp } from "../middlewares/erroHttp.js";
+import type {Agendamento, AgendamentoDoCliente, AgendamentoInput} from "@ms-barbearia/shared";
+import {Prisma} from "@prisma/client";
+import {prisma} from "../config/prisma.js";
+import {ErroHttp} from "../middlewares/erroHttp.js";
 import {
-  agendamentosRepository, type AgendamentoComRelacionamentos,
+  agendamentosRepository, type AgendamentoComRelacionamentos, type AgendamentoComServicos,
 } from "../repositories/agendamentos.repository.js";
-import { catalogoRepository } from "../repositories/catalogo.repository.js";
-import { clientesRepository } from "../repositories/clientes.repository.js";
-import { formatarHorario, minutosDesdeMeiaNoite } from "../utils/horario.js";
-import { formatarBarbeiro, formatarServico } from "./catalogo.service.js";
+import {catalogoRepository} from "../repositories/catalogo.repository.js";
+import {clientesRepository} from "../repositories/clientes.repository.js";
+import {formatarHorario, minutosDesdeMeiaNoite} from "../utils/horario.js";
+import {formatarBarbeiro, formatarServico} from "./catalogo.service.js";
 
-function formatarAgendamento(registro: AgendamentoComRelacionamentos): Agendamento {
+function formatarAgendamentoDaConta(registro: AgendamentoComServicos): AgendamentoDoCliente {
+  const servicos = registro.itens.length > 0
+    ? registro.itens.map((item) => formatarServico({
+      ...item.servico,
+      precoCentavos: item.precoCentavos,
+      duracao: item.duracao,
+    }))
+    : [formatarServico(registro.servico)];
+
   return {
     id: registro.id,
-    clienteId: registro.clienteId,
-    barbeiroId: registro.barbeiroId,
-    servicoId: registro.servicoId,
     data: registro.data,
     hora: registro.hora,
     status: registro.status,
-    cliente: registro.cliente,
     barbeiro: formatarBarbeiro(registro.barbeiro),
+    servicos,
+  };
+}
+
+function formatarAgendamento(registro: AgendamentoComRelacionamentos): Agendamento {
+  return {
+    ...formatarAgendamentoDaConta(registro),
+    clienteId: registro.clienteId,
+    barbeiroId: registro.barbeiroId,
+    servicoId: registro.servicoId,
+    cliente: registro.cliente,
     servico: formatarServico(registro.servico),
   };
 }
 
 export async function validarConflitoAgenda(
-  agenda: { barbeiroId: number; data: string },
-  intervalo: { inicio: number; fim: number },
+  agenda: {barbeiroId: number; data: string},
+  intervalo: {inicio: number; fim: number},
   banco: Prisma.TransactionClient,
   idAtual?: number,
 ) {
@@ -82,15 +97,15 @@ async function salvar(input: AgendamentoInput, id?: number): Promise<Agendamento
 
     const status = input.status ?? existente?.status ?? "AGENDADO";
     if (status !== "CANCELADO") {
-      await validarConflitoAgenda(input, { inicio, fim }, banco, id);
+      await validarConflitoAgenda(input, {inicio, fim}, banco, id);
     }
 
-    const dados = { ...input, status, fimMinutos: fim };
+    const dados = {...input, status, fimMinutos: fim};
     return id === undefined
       ? agendamentosRepository.criar(dados, banco)
       : agendamentosRepository.atualizar(id, {
         ...dados,
-        ...(trocouServico && existente?.itens.length ? { itens: { deleteMany: {} } } : {}),
+        ...(trocouServico && existente?.itens.length ? {itens: {deleteMany: {}}} : {}),
       }, banco);
   });
   return formatarAgendamento(registro);
@@ -100,6 +115,10 @@ export const agendamentosService = {
   async listar(data?: string) {
     const registros = await agendamentosRepository.listar(data);
     return registros.map(formatarAgendamento);
+  },
+  async listarDaConta(contaClienteId: number) {
+    const registros = await agendamentosRepository.listarDaConta(contaClienteId);
+    return registros.map(formatarAgendamentoDaConta);
   },
   async buscar(id: number) {
     const registro = await agendamentosRepository.buscar(id);

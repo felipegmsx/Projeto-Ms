@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { dataSchema } from '@ms-barbearia/shared';
-import { hoje, mensagemDeErro } from '../lib/format';
-import { reservaApi } from '../services/api';
-import type { ReservaRascunho } from '../types';
+import {useEffect, useState} from 'react';
+import {dataSchema} from '@ms-barbearia/shared';
+import {hoje, mensagemDeErro} from '../lib/format';
+import {reservaApi} from '../services/api';
+import type {ReservaRascunho} from '../types';
 
 interface Props {
   rascunho: ReservaRascunho;
@@ -10,21 +10,21 @@ interface Props {
   aviso: string;
 }
 
-export default function HorariosReserva({ rascunho, atualizar, aviso }: Props) {
-  const { data, barbeiroId, hora } = rascunho;
+export default function HorariosReserva({rascunho, atualizar, aviso}: Props) {
+  const {data, barbeiroId, hora} = rascunho;
   const servicoIds = rascunho.servicoIds.join(',');
   const [revisao, setRevisao] = useState(0);
-  const [retorno, setRetorno] = useState<{ chave: string; horarios?: string[]; erro?: string }>();
+  const [retorno, setRetorno] = useState<{chave: string; horarios?: string[]; erro?: string}>();
   const pronto = Boolean(barbeiroId && servicoIds && dataSchema.safeParse(data).success && data >= hoje());
   const chave = [data, barbeiroId, servicoIds, revisao].join('|');
 
   useEffect(() => {
     if (!pronto) return;
     const controller = new AbortController();
-    reservaApi.horarios({ data, barbeiroId, servicoIds: servicoIds.split(',').map(Number) }, controller.signal)
-      .then(({ horarios }) => setRetorno({ chave, horarios }))
+    reservaApi.horarios({data, barbeiroId, servicoIds: servicoIds.split(',').map(Number)}, controller.signal)
+      .then(({horarios}) => setRetorno({chave, horarios}))
       .catch((erro: unknown) => {
-        if (!controller.signal.aborted) setRetorno({ chave, erro: mensagemDeErro(erro) });
+        if (!controller.signal.aborted) setRetorno({chave, erro: mensagemDeErro(erro)});
       });
     return () => controller.abort();
   }, [barbeiroId, chave, data, pronto, servicoIds]);
@@ -39,7 +39,7 @@ export default function HorariosReserva({ rascunho, atualizar, aviso }: Props) {
         <h2 id="titulo-horarios">Data e horário</h2>
         <label className="date-field">
           <span>Data</span>
-          <input type="date" min={hoje()} value={data} onChange={(event) => atualizar({ data: event.target.value, hora: '' })} required />
+          <input type="date" min={hoje()} value={data} onChange={(event) => atualizar({data: event.target.value, hora: ''})} required />
         </label>
       </div>
       {aviso && <p className="form-error" role="alert">{aviso}</p>}
@@ -59,7 +59,7 @@ export default function HorariosReserva({ rascunho, atualizar, aviso }: Props) {
           <legend className="sr-only">Horários disponíveis</legend>
           {horarios.map((slot) => (
             <label className="slot" key={slot}>
-              <input type="radio" name="horario" value={slot} checked={hora === slot} onChange={() => atualizar({ hora: slot })} />
+              <input type="radio" name="horario" value={slot} checked={hora === slot} onChange={() => atualizar({hora: slot})} />
               <span>{slot}</span>
             </label>
           ))}

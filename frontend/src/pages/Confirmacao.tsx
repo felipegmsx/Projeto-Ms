@@ -1,13 +1,15 @@
+import {Link} from 'react-router-dom';
 import ResumoReserva from '../components/ResumoReserva';
-import type { FormaPagamento, ReservaConfirmada } from '../types';
+import type {FormaPagamento, ReservaConfirmada} from '../types';
 
 interface Props {
   reserva: ReservaConfirmada;
   forma: FormaPagamento;
+  temConta: boolean;
   reiniciar: () => void;
 }
 
-export default function Confirmacao({ reserva, forma, reiniciar }: Props) {
+export default function Confirmacao({reserva, forma, temConta, reiniciar}: Props) {
   return (
     <div className="confirmation">
       <header className="page-heading">
@@ -28,10 +30,16 @@ export default function Confirmacao({ reserva, forma, reiniciar }: Props) {
         </svg>
         <h1>Agendamento confirmado</h1>
         <p>Reserva #{reserva.id} · {forma} simulado</p>
+        <p className="confirmation-message">Em breve, você receberá uma mensagem com a confirmação do serviço.</p>
       </header>
       <ResumoReserva servicos={reserva.servicos} barbeiro={reserva.barbeiro.nome} data={reserva.data} hora={reserva.hora} subtotal={reserva.subtotal}>
         <button type="button" className="button button-primary" onClick={reiniciar}>Novo agendamento</button>
       </ResumoReserva>
+      {temConta && (
+        <p className="confirmation-account">
+          <Link to="/admin/minha-conta" className="text-button">Ver meus agendamentos</Link>
+        </p>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import {z} from "zod";
 
 export const clienteSchema = z.object({
   nome: z.string().trim().min(3, "Informe um nome com pelo menos 3 caracteres.").max(100),

@@ -1,7 +1,7 @@
-import { clienteSchema } from "@ms-barbearia/shared";
-import { Router } from "express";
-import { clientesController } from "../controllers/clientes.controller.js";
-import { validarSchema } from "../middlewares/validarSchema.js";
+import {clienteSchema} from "@ms-barbearia/shared";
+import {Router} from "express";
+import {clientesController} from "../controllers/clientes.controller.js";
+import {validarSchema} from "../middlewares/validarSchema.js";
 
 export const clientesRoutes = Router();
 

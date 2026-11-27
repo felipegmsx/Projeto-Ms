@@ -1,13 +1,13 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
-import { Check } from 'lucide-react';
-import { reservaSchema } from '@ms-barbearia/shared';
+import {useLayoutEffect, useRef} from 'react';
+import type {ChangeEvent, FormEvent} from 'react';
+import {Check} from 'lucide-react';
+import {reservaSchema} from '@ms-barbearia/shared';
 import HorariosReserva from '../components/HorariosReserva';
 import ResumoReserva from '../components/ResumoReserva';
 import SeletorOpcoes from '../components/SeletorOpcoes';
-import { reais } from '../lib/format';
-import { editarTelefone } from '../lib/telefone';
-import type { ReservaCatalogo, ReservaRascunho } from '../types';
+import {reais} from '../lib/format';
+import {editarTelefone} from '../lib/telefone';
+import type {ReservaCatalogo, ReservaRascunho} from '../types';
 
 interface Props {
   catalogo: ReservaCatalogo;
@@ -17,10 +17,10 @@ interface Props {
   aviso: string;
 }
 
-export default function Agendamento({ catalogo, rascunho, atualizar, continuar, aviso }: Props) {
+export default function Agendamento({catalogo, rascunho, atualizar, continuar, aviso}: Props) {
   const campoTelefone = useRef<HTMLInputElement>(null);
   const cursorTelefone = useRef<number | null>(null);
-  const { servicoIds, barbeiroId, data, hora } = rascunho;
+  const {servicoIds, barbeiroId, data, hora} = rascunho;
   const selecionados = catalogo.servicos.filter((servico) => servicoIds.includes(servico.id));
   const barbeiro = catalogo.barbeiros.find((pessoa) => pessoa.id === barbeiroId);
   const selecaoCompleta = Boolean(selecionados.length && barbeiro && data && hora);
@@ -36,11 +36,11 @@ export default function Agendamento({ catalogo, rascunho, atualizar, continuar, 
   });
 
   function atualizarTelefone(event: ChangeEvent<HTMLInputElement>) {
-    const { value, selectionStart } = event.currentTarget;
+    const {value, selectionStart} = event.currentTarget;
     const tipo = (event.nativeEvent as InputEvent).inputType;
-    const { telefone, posicao } = editarTelefone(value, selectionStart ?? value.length, rascunho.telefone, tipo);
+    const {telefone, posicao} = editarTelefone(value, selectionStart ?? value.length, rascunho.telefone, tipo);
     cursorTelefone.current = posicao;
-    atualizar({ telefone });
+    atualizar({telefone});
   }
 
   function alternarServico(id: number) {
@@ -109,7 +109,7 @@ export default function Agendamento({ catalogo, rascunho, atualizar, continuar, 
                       <li key={pessoa.id}>
                         <label className="choice-option">
                           <input type="radio" name="barbeiro" value={pessoa.id} checked={barbeiroId === pessoa.id}
-                            onChange={() => atualizar({ barbeiroId: pessoa.id, hora: '' })} />
+                            onChange={() => atualizar({barbeiroId: pessoa.id, hora: ''})} />
                           <span className="choice-row">
                             <span className="radio-mark" aria-hidden="true" />
                             <strong>{pessoa.nome}</strong>
@@ -131,17 +131,12 @@ export default function Agendamento({ catalogo, rascunho, atualizar, continuar, 
               <label className="field">
                 Nome completo
                 <input type="text" name="nome" autoComplete="name" placeholder="Seu nome" minLength={3} maxLength={100} required
-                  value={rascunho.nome} onChange={(event) => atualizar({ nome: event.target.value })} />
+                  value={rascunho.nome} onChange={(event) => atualizar({nome: event.target.value})} />
               </label>
               <label className="field">
                 Telefone com DDD
                 <input ref={campoTelefone} type="tel" name="telefone" autoComplete="tel-national" placeholder="(85) 99999-0000" required
                   value={rascunho.telefone} onChange={atualizarTelefone} />
-              </label>
-              <label className="field">
-                E-mail
-                <input type="email" name="email" autoComplete="email" placeholder="voce@exemplo.com" required
-                  value={rascunho.email} onChange={(event) => atualizar({ email: event.target.value })} />
               </label>
             </div>
             {erro && <p className="field-hint" id="dados-reserva-aviso">{erro}</p>}

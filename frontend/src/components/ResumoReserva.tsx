@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
-import { CalendarDays, UserRound } from 'lucide-react';
-import { diaDescritivo, formatarDuracao, reais } from '../lib/format';
-import type { Servico } from '../types';
+import type {ReactNode} from 'react';
+import {CalendarDays, UserRound} from 'lucide-react';
+import {diaDescritivo, formatarDuracao, reais} from '../lib/format';
+import type {Servico} from '../types';
 
 interface Props {
   servicos: Servico[];
@@ -12,7 +12,7 @@ interface Props {
   children?: ReactNode;
 }
 
-export default function ResumoReserva({ servicos, barbeiro, data, hora, subtotal, children }: Props) {
+export default function ResumoReserva({servicos, barbeiro, data, hora, subtotal, children}: Props) {
   const total = subtotal ?? servicos.reduce((soma, servico) => soma + servico.preco, 0);
   const duracao = servicos.reduce((soma, servico) => soma + servico.duracao, 0);
 

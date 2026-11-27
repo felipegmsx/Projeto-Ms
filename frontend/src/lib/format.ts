@@ -1,5 +1,5 @@
 const timezone = 'America/Fortaleza';
-const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const money = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
 const calendar = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long',
 });

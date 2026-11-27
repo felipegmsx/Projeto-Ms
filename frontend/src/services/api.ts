@@ -1,45 +1,29 @@
-import type { ReservaCatalogo, ReservaConfirmada, ReservaHorarios, ReservaInput } from '../types';
+import {lerSessao} from '../admin/sessao';
+import type {ReservaCatalogo, ReservaConfirmada, ReservaHorarios, ReservaInput} from '../types';
+import {apiHttp} from './http';
 
-export class ApiError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message);
-  }
-}
-
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch('/api/reserva' + path, options);
-  } catch (error) {
-    if (options?.signal?.aborted) throw error;
-    throw new ApiError(0, 'Não foi possível conectar. Tente novamente.');
-  }
-
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || payload === null) {
-    const message = typeof payload?.mensagem === 'string' ? payload.mensagem : 'Não foi possível concluir a operação.';
-    throw new ApiError(response.status, message);
-  }
-  return payload as T;
-}
+export {ApiError} from './http';
 
 export const reservaApi = {
-  catalogo(signal: AbortSignal) {
-    return request<ReservaCatalogo>('/catalogo', { signal });
+  async catalogo(signal?: AbortSignal) {
+    const resposta = await apiHttp.get<ReservaCatalogo>('/reserva/catalogo', {signal});
+    return resposta.data;
   },
-  horarios(dados: Pick<ReservaInput, 'data' | 'barbeiroId' | 'servicoIds'>, signal: AbortSignal) {
-    const params = new URLSearchParams({
+
+  async horarios(dados: {data: string; barbeiroId: number; servicoIds: number[]}, signal?: AbortSignal) {
+    const params = {
       data: dados.data,
-      barbeiroId: String(dados.barbeiroId),
+      barbeiroId: dados.barbeiroId,
       servicoIds: dados.servicoIds.join(','),
-    });
-    return request<ReservaHorarios>('/horarios?' + params.toString(), { signal });
+    };
+    const resposta = await apiHttp.get<ReservaHorarios>('/reserva/horarios', {params, signal});
+    return resposta.data;
   },
-  confirmar(reserva: ReservaInput) {
-    return request<ReservaConfirmada>('', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(reserva),
-    });
+
+  async confirmar(reserva: ReservaInput) {
+    const sessao = lerSessao();
+    const headers = sessao?.perfil === 'CLIENTE' ? {Authorization: 'Bearer ' + sessao.token} : undefined;
+    const resposta = await apiHttp.post<ReservaConfirmada>('/reserva', reserva, {headers});
+    return resposta.data;
   },
 };

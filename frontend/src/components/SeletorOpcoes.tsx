@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import {useEffect, useId, useRef, useState} from 'react';
+import type {ReactNode} from 'react';
+import {ChevronDown} from 'lucide-react';
 
 interface Props {
   rotulo: string;
@@ -10,7 +10,7 @@ interface Props {
   children: ReactNode;
 }
 
-export default function SeletorOpcoes({ rotulo, valor, fecharAoSelecionar, rotuloConfirmacao, children }: Props) {
+export default function SeletorOpcoes({rotulo, valor, fecharAoSelecionar, rotuloConfirmacao, children}: Props) {
   const [aberto, setAberto] = useState(false);
   const seletor = useRef<HTMLDivElement>(null);
   const botao = useRef<HTMLButtonElement>(null);
@@ -26,7 +26,7 @@ export default function SeletorOpcoes({ rotulo, valor, fecharAoSelecionar, rotul
   }, [aberto]);
 
   function fecharComFoco() {
-    botao.current?.focus({ preventScroll: true });
+    botao.current?.focus({preventScroll: true});
     setAberto(false);
   }
 

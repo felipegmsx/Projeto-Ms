@@ -1,7 +1,7 @@
-import { agendamentoSchema } from "@ms-barbearia/shared";
-import { Router } from "express";
-import { agendamentosController } from "../controllers/agendamentos.controller.js";
-import { validarSchema } from "../middlewares/validarSchema.js";
+import {agendamentoSchema} from "@ms-barbearia/shared";
+import {Router} from "express";
+import {agendamentosController} from "../controllers/agendamentos.controller.js";
+import {validarSchema} from "../middlewares/validarSchema.js";
 
 export const agendamentosRoutes = Router();
 

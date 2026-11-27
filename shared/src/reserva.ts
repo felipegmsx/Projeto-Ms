@@ -1,7 +1,7 @@
-import { z } from "zod";
-import { agendamentoSchema, dataSchema, horaSchema } from "./agendamento.js";
-import type { Barbeiro, Servico } from "./catalogo.js";
-import { clienteSchema } from "./cliente.js";
+import {z} from "zod";
+import {agendamentoSchema, dataSchema, horaSchema} from "./agendamento.js";
+import type {Barbeiro, Servico} from "./catalogo.js";
+import {clienteSchema} from "./cliente.js";
 
 const servicoIdsSchema = z.array(agendamentoSchema.shape.servicoId)
   .min(1, "Selecione pelo menos um serviço.")
@@ -10,7 +10,6 @@ const servicoIdsSchema = z.array(agendamentoSchema.shape.servicoId)
 
 export const reservaSchema = z.strictObject({
   ...clienteSchema.shape,
-  email: z.email("Informe um e-mail válido."),
   barbeiroId: agendamentoSchema.shape.barbeiroId,
   servicoIds: servicoIdsSchema,
   data: dataSchema,

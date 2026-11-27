@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { CreditCard, QrCode } from 'lucide-react';
+import {useState} from 'react';
+import {CreditCard, QrCode} from 'lucide-react';
 import ResumoReserva from '../components/ResumoReserva';
-import { mensagemDeErro } from '../lib/format';
-import { ApiError, reservaApi } from '../services/api';
-import type { Barbeiro, FormaPagamento, ReservaConfirmada, ReservaRascunho, Servico } from '../types';
+import {mensagemDeErro} from '../lib/format';
+import {ApiError, reservaApi} from '../services/api';
+import type {Barbeiro, FormaPagamento, ReservaConfirmada, ReservaRascunho, Servico} from '../types';
 
 interface Props {
   rascunho: ReservaRascunho;
@@ -15,11 +15,11 @@ interface Props {
 }
 
 const formas = [
-  { nome: 'Pix' as const, icone: QrCode },
-  { nome: 'Cartão' as const, icone: CreditCard },
+  {nome: 'Pix' as const, icone: QrCode},
+  {nome: 'Cartão' as const, icone: CreditCard},
 ];
 
-export default function Pagamento({ rascunho, servicos, barbeiro, voltar, reverHorario, concluir }: Props) {
+export default function Pagamento({rascunho, servicos, barbeiro, voltar, reverHorario, concluir}: Props) {
   const [forma, setForma] = useState<FormaPagamento>('Pix');
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
@@ -52,7 +52,7 @@ export default function Pagamento({ rascunho, servicos, barbeiro, voltar, reverH
           </div>
           <fieldset className="payment-methods" disabled={enviando}>
             <legend className="sr-only">Forma de pagamento</legend>
-            {formas.map(({ nome, icone: Icon }) => (
+            {formas.map(({nome, icone: Icon}) => (
               <label className="payment-option" key={nome}>
                 <input name="forma" type="radio" value={nome} checked={forma === nome} onChange={() => setForma(nome)} />
                 <span className="payment-method">

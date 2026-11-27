@@ -1,23 +1,36 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { reservaSchema } from '@ms-barbearia/shared';
-import { dataInicial, mensagemDeErro } from './lib/format';
+import {useEffect, useState} from 'react';
+import {Link, Navigate, Route, Routes, useLocation, useNavigate} from 'react-router-dom';
+import {reservaSchema} from '@ms-barbearia/shared';
+import PainelEquipe from './admin/PainelEquipe';
+import {lerSessao} from './admin/sessao';
+import {dataInicial, mensagemDeErro} from './lib/format';
 import Agendamento from './pages/Agendamento';
 import Confirmacao from './pages/Confirmacao';
 import Inicio from './pages/Inicio';
 import Pagamento from './pages/Pagamento';
-import { reservaApi } from './services/api';
-import type { FormaPagamento, ReservaCatalogo, ReservaConfirmada, ReservaRascunho } from './types';
+import {reservaApi} from './services/api';
+import type {FormaPagamento, ReservaCatalogo, ReservaConfirmada, ReservaRascunho} from './types';
 
 function novaReserva(): ReservaRascunho {
-  return { nome: '', telefone: '', email: '', barbeiroId: 0, servicoIds: [], data: dataInicial(), hora: '' };
+  return {nome: '', telefone: '', barbeiroId: 0, servicoIds: [], data: dataInicial(), hora: ''};
 }
 
 export default function App() {
-  const { pathname } = useLocation();
+  return (
+    <Routes>
+      <Route path="/admin/*" element={<PainelEquipe />} />
+      <Route path="/*" element={<SitePublico />} />
+    </Routes>
+  );
+}
+
+function SitePublico() {
+  const {pathname} = useLocation();
+  const perfil = lerSessao()?.perfil;
+  const rotuloConta = perfil === 'ADMIN' ? 'Painel' : perfil === 'CLIENTE' ? 'Minha conta' : 'Entrar';
   const navegar = useNavigate();
   const [rascunho, setRascunho] = useState(novaReserva);
-  const [confirmacao, setConfirmacao] = useState<{ reserva: ReservaConfirmada; forma: FormaPagamento }>();
+  const [confirmacao, setConfirmacao] = useState<{reserva: ReservaConfirmada; forma: FormaPagamento}>();
   const [catalogo, setCatalogo] = useState<ReservaCatalogo>();
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
@@ -38,7 +51,7 @@ export default function App() {
     return () => controller.abort();
   }, [revisao]);
 
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => {window.scrollTo(0, 0);}, [pathname]);
 
   useEffect(() => {
     document.title = emInicio ? 'Ms Barbearia | Corte e barba' : 'Agendamento | Ms Barbearia';
@@ -49,7 +62,7 @@ export default function App() {
   }, [confirmado, confirmacao]);
 
   function atualizar(alteracao: Partial<ReservaRascunho>) {
-    setRascunho((atual) => ({ ...atual, ...alteracao }));
+    setRascunho((atual) => ({...atual, ...alteracao}));
     if ('hora' in alteracao) setAviso('');
   }
 
@@ -59,12 +72,12 @@ export default function App() {
   }
 
   function concluir(reserva: ReservaConfirmada, forma: FormaPagamento) {
-    setConfirmacao({ reserva, forma });
-    void navegar('/confirmacao', { replace: true });
+    setConfirmacao({reserva, forma});
+    void navegar('/confirmacao', {replace: true});
   }
 
   function reverHorario() {
-    atualizar({ hora: '' });
+    atualizar({hora: ''});
     setAviso('O horário escolhido ficou indisponível. Selecione outro para continuar.');
     void navegar('/agendamento');
   }
@@ -81,6 +94,7 @@ export default function App() {
             <nav className="home-nav" aria-label="Navegação principal">
               <a href="#servicos">Serviços</a>
               <a href="#equipe">Equipe</a>
+              <Link to="/admin" className="home-nav-account">{rotuloConta}</Link>
               <Link to="/agendamento" className="home-nav-cta">Agendar</Link>
             </nav>
           )}
@@ -103,7 +117,7 @@ export default function App() {
             : <section className="page-heading">
                 <h1>Agende seu horário</h1>
                 {erro
-                  ? <p role="alert" className="form-error">{erro}{' '}<button type="button" className="text-button" onClick={() => { setErro(''); setRevisao(revisao + 1); }}>Tentar novamente</button></p>
+                  ? <p role="alert" className="form-error">{erro}{' '}<button type="button" className="text-button" onClick={() => {setErro(''); setRevisao(revisao + 1);}}>Tentar novamente</button></p>
                   : <p role="status">Carregando os serviços…</p>}
               </section>}
           />
@@ -112,7 +126,8 @@ export default function App() {
                 voltar={() => void navegar('/agendamento')} reverHorario={reverHorario} concluir={concluir} />
             : <Navigate to="/agendamento" replace />} />
           <Route path="confirmacao" element={confirmacao
-            ? <Confirmacao {...confirmacao} reiniciar={() => { setConfirmacao(undefined); void navegar('/agendamento', { replace: true }); }} />
+            ? <Confirmacao {...confirmacao} temConta={perfil === 'CLIENTE'}
+                reiniciar={() => {setConfirmacao(undefined); void navegar('/agendamento', {replace: true});}} />
             : <Navigate to="/agendamento" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

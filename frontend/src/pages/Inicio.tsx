@@ -1,13 +1,13 @@
-import { Link } from 'react-router-dom';
-import { reais } from '../lib/format';
-import type { ReservaCatalogo } from '../types';
+import {Link} from 'react-router-dom';
+import {reais} from '../lib/format';
+import type {ReservaCatalogo} from '../types';
 import '../inicio.css';
 
 interface Props {
   catalogo?: ReservaCatalogo;
 }
 
-export default function Inicio({ catalogo }: Props) {
+export default function Inicio({catalogo}: Props) {
   return (
     <div className="inicio">
       <section className="inicio-hero" aria-labelledby="titulo-inicio">
