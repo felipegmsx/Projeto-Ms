@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusAgendamento {
+  AGENDADO
+  CONCLUIDO
+  CANCELADO
+}
+
+model Administrador {
+  id    Int    @id @default(autoincrement())
+  nome  String
+  email String @unique
+  senha String
+}
+
+model Cliente {
+  id           Int           @id @default(autoincrement())
+  nome         String
+  telefone     String
+  email        String?
+  agendamentos Agendamento[]
+
+  @@unique([nome, telefone])
+}
+
+model Barbeiro {
+  id            Int           @id @default(autoincrement())
+  nome          String        @unique
+  especialidade       String
+  aceitaReservasOnline Boolean       @default(false)
+  agendamentos  Agendamento[]
+}
+
+model Servico {
+  id            Int           @id @default(autoincrement())
+  nome          String        @unique
+  descricao     String
+  precoCentavos Int
+  duracao       Int
+  agendamentos  Agendamento[]
+  itens         AgendamentoServico[]
+}
+
+model Agendamento {
+  id         Int               @id @default(autoincrement())
+  clienteId  Int
+  barbeiroId Int
+  servicoId  Int
+  data       String
+  hora       String
+  fimMinutos Int
+  status     StatusAgendamento @default(AGENDADO)
+  cliente    Cliente           @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  barbeiro   Barbeiro          @relation(fields: [barbeiroId], references: [id], onDelete: Restrict)
+  servico    Servico           @relation(fields: [servicoId], references: [id], onDelete: Restrict)
+  itens      AgendamentoServico[]
+
+  @@index([barbeiroId, data, hora])
+  @@index([data, hora])
+}
+
+
+model AgendamentoServico {
+  agendamentoId Int
+  servicoId     Int
+  ordem         Int
+  precoCentavos Int
+  duracao       Int
+  agendamento   Agendamento @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+  servico       Servico     @relation(fields: [servicoId], references: [id], onDelete: Restrict)
+
+  @@id([agendamentoId, servicoId])
+  @@unique([agendamentoId, ordem])
+  @@index([servicoId])
+}
+
